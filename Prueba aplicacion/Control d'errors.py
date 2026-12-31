@@ -1,63 +1,60 @@
 ## importar les llibreries necessàries ##
-from pathlib import Path                          ## per treballar amb rutes
-from tkinter import filedialog, messagebox        ## finestres d'avís i de "Desar com"
-from utils.lib4 import *                          ## funcions que ja existeixen
+from pathlib import Path                                     ## per treballar amb rutes
+from tkinter import filedialog, messagebox                   ## avisos i finestra de desar
+from utils.lib4 import *                                     ## funcions que ja existeixen
 
-def estaComprimit(arxiu: str):
-    dades = leerArchivo(arxiu)                  ## llegeix l'arxiu en binari
-    return dades[:3] == b"MKI"                    ## True si els 3 primers bytes són MKI
+def estaComprimit(archivo: str):                             ## diu si l'arxiu és un MKI
+    return leerArchivo(archivo)[:3] == b"MKI"                ## mira els 3 primers bytes
 
-def validar(arxiu: str, carpeta: str, mode: str):   ## retorna la ruta on guardar, o None si hi ha error
+## Error 1: l'arxiu no existeix ##
+def errorArxiu(archivo: str):                                ## rep la ruta de l'arxiu
+    if not Path(archivo).is_file():                          ## si l'arxiu no existeix
+        messagebox.showwarning(title='Avís', message="No es troba l'arxiu.") ## mostra l'avís
+        return True                                          ## hi ha error
+    return False                                             ## tot correcte
 
-    if mode != 'Comprimir' and mode != 'Descomprimir':                      ## cap opció vàlida
-        messagebox.showerror(title='Avís', message='Tria una de les opcions')
-        return                                                              ## surt i retorna None
+## Error 2: la carpeta de guardat no existeix ##
+def errorCarpeta(carpeta: str):                              ## rep la carpeta de guardat
+    if not Path(carpeta).is_dir():                           ## si la carpeta no existeix
+        messagebox.showwarning(title='Avís', message='Selecciona una ruta de sortida vàlida.') ## mostra l'avís
+        return True                                          ## hi ha error
+    return False                                             ## tot correcte
 
-    if not Path(arxiu).is_file():                                         ## l'arxiu no existeix
-        messagebox.showerror(title='Error', message="No es troba l'arxiu")
-        return
+## Error 3 (només en comprimir): l'arxiu ja està comprimit ##
+def errorJaComprimit(archivo: str):                          ## rep la ruta de l'arxiu
+    if estaComprimit(archivo):                               ## si ja és un MKI
+        messagebox.showwarning(title='Avís', message="L'arxiu ja està comprimit.") ## mostra l'avís
+        return True                                          ## hi ha error
+    return False                                             ## tot correcte
 
-    if not Path(carpeta).is_dir():                                          ## la carpeta no existeix
-        messagebox.showerror(title='Error', message='Selecciona una ruta de sortida vàlida')
-        return
+## Error 3 (només en descomprimir): l'arxiu no està comprimit ##
+def errorNoComprimit(archivo: str):                          ## rep la ruta de l'arxiu
+    if not estaComprimit(archivo):                           ## si no és un MKI
+        messagebox.showwarning(title='Avís', message='Selecciona un arxiu en format MKI.') ## mostra l'avís
+        return True                                          ## hi ha error
+    return False                                             ## tot correcte
 
-    ## Comprimir ##
-    if mode == 'Comprimir':
-        if estaComprimit(arxiu):                                         ## ja és un MKI
-            messagebox.showerror(title='Error', message="L'arxiu ja està comprimit")
-            return
-        nom = Path(arxiu).stem + '.MKI'                                ## mateix nom, extensió .MKI
+## Error 4: ja existeix un arxiu amb el mateix nom ##
+def errorNomRepetit(desti: str):                             ## retorna una ruta lliure o None
+    original = Path(desti)                                   ## guarda la ruta de partida
+    while Path(desti).exists():                              ## mentre el nom estigui ocupat
+        resposta = messagebox.askyesnocancel(                ## pregunta amb tres botons
+            title='Avís',                                    ## títol de la finestra
+            message='Ja existeix un arxiu amb el mateix nom.\nSí: conservar-lo amb un número.\nNo: canviar el nom.') ## text de la pregunta
 
-    ## Descomprimir ##
-    else:
-        if not estaComprimit(arxiu):                                     ## no és un MKI
-            messagebox.showerror(title='Error', message='No s’ha pogut descomprimir, selecciona un arxiu en format MKI')
-            return
-        nom, taula, dades = llegir_MKI(arxiu)                          ## ens interessa el nom original
-        nom = Path(nom).name                                          ## treu carpetes del nom, per seguretat
+        if resposta is None:                                 ## si l'usuari cancel·la
+            return                                           ## s'atura i retorna None
 
-    desti = carpeta + '/' + nom                                        ## ruta completa de sortida
-
-    ## Arxiu repetit ##
-    while Path(desti).exists():                                           ## mentre el nom estigui ocupat
-        resposta = messagebox.askyesnocancel(                              ## True, False o None
-            title='Avís',
-            message='Ja existeix un arxiu amb el mateix nom.\nSí: conservar-lo amb un número.\nNo: canviar el nom.')
-
-        if resposta is None:                                               ## Cancel·lar
-            return
-
-        if resposta:                                                       ## Sí: afegir número
-            comptador = 1                                                      ## comptador
-            while Path(desti).exists():                                   ## busca un número lliure
-                desti = carpeta + '/' + Path(nom).stem + ' (' + str(comptador) + ')' + Path(nom).suffix
-                comptador += 1                                                 ## següent número
-        else:                                                               ## No: canviar el nom
-            desti = filedialog.asksaveasfilename(title='Canviar el nom', initialdir=carpeta,
-                                                   initialfile=nom, confirmoverwrite=False)
-            if not desti:                                                 ## ha tancat la finestra
-                return
-            if mode == 'Comprimir' and not desti.endswith('.MKI'):        ## falta l'extensió
-                desti += '.MKI'                                           ## l'afegeix
-
-    return desti                                                          ## tot correcte
+        if resposta:                                         ## si respon Sí
+            numero = 1                                       ## comptador
+            while Path(desti).exists():                      ## busca un número lliure
+                desti = str(original.with_name(original.stem + ' (' + str(numero) + ')' + original.suffix)) ## crea "nom (n).extensió"
+                numero += 1                                  ## següent número
+        else:                                                ## si respon No
+            desti = filedialog.asksaveasfilename(title='Canviar el nom', initialdir=str(original.parent), ## obre 'Desar com'
+                                                 initialfile=original.name, confirmoverwrite=False) ## proposa el nom actual
+            if not desti:                                    ## si tanca la finestra
+                return                                       ## s'atura
+            if original.suffix == '.MKI' and not desti.endswith('.MKI'): ## si falta .MKI en comprimir
+                desti += '.MKI'                              ## afegeix l'extensió
+    return desti                                             ## retorna la ruta final
