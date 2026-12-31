@@ -159,16 +159,16 @@ def mostrar_historial(master):
     ventana.title("Historial")
     ventana.geometry("1100x400")
 
-    columnas = ("Número", "Nom","Operació","Lloc Origen","Lloc Destinatari","Data")
+    columnas = ("Nom","Operació","Lloc Origen","Lloc Destinatari","Data")
 
     tabla = ttk.Treeview(ventana, columns=columnas, show="headings")
 
     for c in columnas:
         tabla.heading(c, text=c)
 
-    tabla.column("Nom", width = 150)
+    tabla.column("Nom", width = 170)
     tabla.column("Operació", width = 120)
-    tabla.column("Lloc Origen", width = 300)
+    tabla.column("Lloc Origen", width = 320)
     tabla.column("Lloc Destinatari", width = 300)
     tabla.column("Data", width = 120)
 
@@ -177,4 +177,4 @@ def mostrar_historial(master):
     historial = leer_historial()
 
     for c in historial:
-        tabla.insert("","end",values=c)    
+        tabla.insert("","end",values=c[1:])    
