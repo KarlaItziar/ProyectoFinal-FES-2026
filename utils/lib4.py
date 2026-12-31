@@ -166,6 +166,12 @@ def mostrar_historial(master):
     for c in columnas:
         tabla.heading(c, text=c)
 
+    tabla.column("Nom", width = 150)
+    tabla.column("Operació", width = 120)
+    tabla.column("Lloc Origen", width = 300)
+    tabla.column("Lloc Destinatari", width = 300)
+    tabla.column("Data", width = 120)
+
     tabla.pack(fill="both", expand=True)
 
     historial = leer_historial()
