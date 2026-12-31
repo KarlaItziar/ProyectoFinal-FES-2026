@@ -41,7 +41,9 @@ El resultado final varia según el tipo de archivo que se vaya a comprimir ya qu
 |    Memoria.pdf    |  4.93 MB |  4.92 MB   | 99%   |
 
 ## 📚 Fuentes y referencias
-github
+Las fuentes consultadas para el desarrollo están recogidas en [`Fuentes projecto final.txt`](./Fuentes%20projecto%20final.txt).
+## 👥 Autores
+Proyecto desarrollado para la asignatura de Fundamentos de Ingeniería del Software (2026) por:
 
 - [MiquelPorlan](https://github.com/MiquelPorlan)
 - [Izan Delgado](https://github.com/Izan2903)
